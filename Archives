@@ -1,0 +1,25 @@
+name: Archive Alaia Jobs Daily
+
+on:
+  schedule:
+    - cron: '6 10 * * *'
+    - cron: '6 11 * * *'
+  workflow_dispatch:
+
+jobs:
+  archive:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Archive page in Wayback
+        run: |
+          URL="https://careers.richemont.com/en/jobs/alaia/?country=France&location=Paris&pattern=On-Site&pagesize=20"
+
+          echo "Archiving $URL"
+
+          curl -s -D headers.txt "https://web.archive.org/save/$URL" -o /dev/null
+
+          SNAPSHOT=$(grep -i "content-location" headers.txt | awk '{print $2}' | tr -d '\r')
+
+          echo "Snapshot URL:"
+          echo "https://web.archive.org$SNAPSHOT"
